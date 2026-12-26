@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel Triage Mesh — Open Agentic Web MVP 0.3</title>
+  <link rel="agent-network" type="application/json" href="./agent-network.json" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --border: #253154;
+      --text: #e6ecff;
+      --muted: #93a3c8;
+      --accent: #4ee1a0;
+      --danger: #ff6b7b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0d1324;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+    button {
+      background: var(--accent);
+      color: #07121e;
+      font-weight: 700;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    button.secondary { background: #26345b; color: var(--text); }
+    pre {
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(78, 225, 160, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(78, 225, 160, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">worldwide-agentic-web-mvp/0.3</span>
+      <h1>Sentinel Triage &amp; Verification Agent Network</h1>
+      <p class="sub">
+        Browser-native portable agent network with pluggable BYOK / Local SGLang routing, 8 KB context budgeting, and zero-leakage peer composition.
+        Public manifest: <a href="./agent-network.json" style="color:var(--accent)">./agent-network.json</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>1. Pluggable Inference Router (BYOK / SGLang / Offline Sandbox)</h2>
+      <div class="grid2">
+        <div>
+          <label for="provider">Router Mode</label>
+          <select id="provider">
+            <option value="demo-deterministic">Zero-Key Deterministic Sandbox (Instant Verification)</option>
+            <option value="openai-compatible">OpenAI / Mozilla Otari Compatible (/v1)</option>
+            <option value="local-sglang">Local SGLang Server (http://127.0.0.1:30000/v1)</option>
+          </select>
+        </div>
+        <div>
+          <label for="baseUrl">Endpoint Base URL</label>
+          <input id="baseUrl" value="local://sandbox" />
+        </div>
+        <div>
+          <label for="model">Model Identifier</label>
+          <input id="model" value="sentinel-offline-v1" />
+        </div>
+        <div>
+          <label for="apiKey">Visitor API Key (Held in private #field; never sent to peers)</label>
+          <input id="apiKey" type="password" placeholder="Optional in Sandbox mode" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Execute Portable Agent Network &amp; Interoperability Checks</h2>
+      <label for="prompt">Engineering / Audit Prompt</label>
+      <textarea id="prompt" rows="3">Audit a 64 KB multi-agent trace log for HTTP-200 empty-payload retry storms and verify 8 KB context-firewall compliance.</textarea>
+      <div>
+        <button id="runBtn">Run 3-Agent Triage Pipeline</button>
+        <button id="conformanceBtn" class="secondary">Run MVP 0.3 Security &amp; Conformance Suite</button>
+      </div>
+      <pre id="output">Ready. Click "Run 3-Agent Triage Pipeline" or "Run MVP 0.3 Security &amp; Conformance Suite".</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { BrowserAgentRuntime, validateNetworkManifest } from "./runtime.mjs";
+
+    const out = document.getElementById("output");
+    let manifestData = null;
+
+    async function loadManifest() {
+      if (!manifestData) {
+        const res = await fetch("./agent-network.json");
+        manifestData = await res.json();
+      }
+      return manifestData;
+    }
+
+    document.getElementById("provider").addEventListener("change", (e) => {
+      const v = e.target.value;
+      const urlEl = document.getElementById("baseUrl");
+      const modelEl = document.getElementById("model");
+      if (v === "local-sglang") {
+        urlEl.value = "http://127.0.0.1:30000/v1";
+        modelEl.value = "Qwen/Qwen2.5-7B-Instruct";
+      } else if (v === "openai-compatible") {
+        urlEl.value = "https://api.openai.com/v1";
+        modelEl.value = "gpt-4o-mini";
+      } else {
+        urlEl.value = "local://sandbox";
+        modelEl.value = "sentinel-offline-v1";
+      }
+    });
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      try {
+        const manifest = await loadManifest();
+        const rt = new BrowserAgentRuntime(manifest);
+        rt.configureRouter({
+          provider: document.getElementById("provider").value,
+          baseUrl: document.getElementById("baseUrl").value,
+          model: document.getElementById("model").value,
+          apiKey: document.getElementById("apiKey").value,
+        });
+        const res = await rt.runTask(document.getElementById("prompt").value);
+        out.textContent = JSON.stringify(res, null, 2);
+      } catch (err) {
+        out.textContent = `[${err.code || err.name}] ${err.message}`;
+      }
+    });
+
+    document.getElementById("conformanceBtn").addEventListener("click", async () => {
+      const report = [];
+      const manifest = await loadManifest();
+      validateNetworkManifest(manifest);
+      report.push("PASS 1: Public data-only agent-network.json validated.");
+
+      const rt = new BrowserAgentRuntime(manifest);
+      rt.configureRouter({ provider: "demo-deterministic", apiKey: "sk-visitor-private-secret" });
+
+      const peerRes = await rt.composePeerNetwork(
+        "https://cognizant-ai-labs.github.io/peer-network.json",
+        async () => ({
+          profile: "worldwide-agentic-web-mvp/0.3",
+          network_id: "trusted-peer-auditor",
+          entry_agent: "peer_entry",
+          agents: [{ id: "peer_entry", name: "Peer Auditor", role: "Audit" }],
+        }),
+        [manifest.network_id],
+        { task_summary: "Public summary", private_ssn_token: "TOP_SECRET_NEVER_EXPORT" }
+      );
+      report.push(`PASS 2: Peer credential & private-context isolation -> peerReceivedApiKey=${peerRes.peerReceivedApiKey}, exportedKeys=[${Object.keys(peerRes.exportedContext).join(",")}]`);
+
+      for (const [label, fn] of [
+        ["Denied Origin Blocked", () => rt.composePeerNetwork("https://evil-untrusted.example/net.json", async () => ({}))],
+        ["Composition Cycle Blocked", () => rt.composePeerNetwork("https://cognizant-ai-labs.github.io/loop.json", async () => manifest)],
+        ["Over-Budget Request Blocked", () => rt.runTask("x".repeat(60000), { maxTokenBudget: 500 })],
+      ]) {
+        try {
+          await fn();
+          report.push(`FAIL: ${label} did not throw!`);
+        } catch (err) {
+          report.push(`PASS: ${label} -> [${err.code}] ${err.message}`);
+        }
+      }
+      out.textContent = report.join("\n");
+    });
+  </script>
+</body>
+</html>

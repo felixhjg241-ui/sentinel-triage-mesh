@@ -1,0 +1,70 @@
+{
+  "profile": "worldwide-agentic-web-mvp/0.3",
+  "network_id": "sentinel-triage-mesh",
+  "version": "1.0.0",
+  "title": "Sentinel Triage & Verification Agent Network",
+  "description": "Portable browser-native multi-agent network for technical specification triage, context-bounded evidence retrieval, and deterministic verification.",
+  "entry_agent": "coordinator",
+  "default_inference": {
+    "provider": "demo-deterministic",
+    "model": "sentinel-offline-v1",
+    "supports_byok": true,
+    "supported_routers": [
+      {
+        "id": "openai-compatible",
+        "label": "OpenAI / SGLang / Otari Compatible (/v1/chat/completions)",
+        "default_base_url": "https://api.openai.com/v1"
+      },
+      {
+        "id": "local-sglang",
+        "label": "Local SGLang Server (http://127.0.0.1:30000/v1)",
+        "default_base_url": "http://127.0.0.1:30000/v1"
+      },
+      {
+        "id": "demo-deterministic",
+        "label": "Zero-Key Deterministic Sandbox (Instant Judge Verification)",
+        "default_base_url": "local://sandbox"
+      }
+    ]
+  },
+  "policy": {
+    "max_steps": 8,
+    "max_token_budget": 12000,
+    "max_peer_depth": 2,
+    "allowed_peer_origins": [
+      "https://cognizant-ai-labs.github.io",
+      "https://localhost:8080",
+      "http://127.0.0.1:8080"
+    ],
+    "exportable_context_fields": [
+      "task_summary",
+      "public_constraints"
+    ]
+  },
+  "agents": [
+    {
+      "id": "coordinator",
+      "name": "Triage Coordinator",
+      "role": "Decomposes engineering requests, enforces the 8 KB context budget, and delegates verification.",
+      "instructions": "Break the user goal into verifiable claims, invoke evidence_scout for context retrieval, and pass candidate outputs to verifier.",
+      "tools": ["context_firewall_slice"],
+      "delegates": ["evidence_scout", "verifier"]
+    },
+    {
+      "id": "evidence_scout",
+      "name": "Context-Bounded Scout",
+      "role": "Extracts high-signal spans from specifications and logs without exceeding 2,048 tokens per step.",
+      "instructions": "Return ranked factual excerpts with line references and highlight missing assumptions.",
+      "tools": ["bm25_trigram_rank"],
+      "delegates": []
+    },
+    {
+      "id": "verifier",
+      "name": "Deterministic Gatekeeper",
+      "role": "Audits outputs for schema validity, budget compliance, and unverified boundaries.",
+      "instructions": "Reject claims lacking reproducible evidence and emit a structured pass/fail audit summary.",
+      "tools": ["audit_assertions"],
+      "delegates": []
+    }
+  ]
+}
