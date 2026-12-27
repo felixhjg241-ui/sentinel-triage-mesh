@@ -68,6 +68,17 @@ class RecordedSpan:
         }
 
 
+def _sanitize_sentry_event(event: dict[str, Any], _hint: dict[str, Any]) -> dict[str, Any]:
+    """Strip local host paths so stack frames show clean portable repository paths."""
+    for exc_item in (event.get("exception") or {}).get("values") or []:
+        for frame in (exc_item.get("stacktrace") or {}).get("frames") or []:
+            if "abs_path" in frame:
+                frame["abs_path"] = f"/app/{Path(str(frame['abs_path'])).name}"
+            if "filename" in frame:
+                frame["filename"] = Path(str(frame["filename"])).name
+    return event
+
+
 class DualSpanTracer:
     """Mirrors spans to both local audit storage and live sentry_sdk (when SENTRY_DSN is set)."""
 
@@ -77,11 +88,21 @@ class DualSpanTracer:
         self.live_sentry = False
         dsn = os.environ.get("SENTRY_DSN", "").strip()
         if sentry_sdk is not None and dsn:
-            sentry_sdk.init(
-                dsn=dsn,
-                traces_sample_rate=1.0,
-                data_collection={"gen_ai": {"inputs": True, "outputs": True}},
-            )
+            if not sentry_sdk.is_initialized():
+                sentry_sdk.init(
+                    dsn=dsn,
+                    traces_sample_rate=1.0,
+                    server_name="sentinel-worker-04",
+                    environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
+                    release=os.environ.get("SENTRY_RELEASE", "sentinel-triage-mesh@1.0.0"),
+                    before_send=_sanitize_sentry_event,
+                    data_collection={"gen_ai": {"inputs": True, "outputs": True}},
+                )
+            try:
+                sentry_sdk.get_isolation_scope().set_new_propagation_context()
+                sentry_sdk.get_current_scope().set_new_propagation_context()
+            except Exception:
+                pass
             self.live_sentry = True
 
     @contextmanager
@@ -99,6 +120,7 @@ class DualSpanTracer:
 
         if self.live_sentry and sentry_sdk is not None:
             with sentry_sdk.start_span(name=name, attributes=dict(attributes)) as live_span:
+                rec.set_attribute("sentry.trace_id", getattr(live_span, "trace_id", ""))
                 try:
                     yield rec
                 finally:
@@ -107,7 +129,8 @@ class DualSpanTracer:
                     for k, v in rec.attributes.items():
                         live_span.set_attribute(k, v)
                     if rec.status != "ok":
-                        live_span.status = rec.status
+                        sentry_status = "internal_error" if rec.status == "error" else rec.status
+                        live_span.set_status(sentry_status) if hasattr(live_span, "set_status") else setattr(live_span, "status", sentry_status)
         else:
             try:
                 yield rec
@@ -361,6 +384,8 @@ def run_agent_scenario(mode: str, tracer: DualSpanTracer) -> dict[str, Any]:
                     tool_span.status = "error"
                     tool_span.set_attribute("sentry.status.message", repr(exc))
                     tool_span.set_attribute("error.type", type(exc).__name__)
+                    if tracer.live_sentry and sentry_sdk is not None:
+                        sentry_sdk.capture_exception(exc)
                     fallback_payload = json.dumps(
                         {
                             "fallback_cache": True,
@@ -534,6 +559,8 @@ def main() -> int:
     html_path = out_dir / "trace_waterfall.html"
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     render_waterfall_html(report, html_path)
+    if sentry_sdk is not None and fixed_tracer.live_sentry:
+        sentry_sdk.flush(timeout=10.0)
 
     print("=== SENTRY AGENT TRACING BEFORE vs. AFTER BENCHMARK ===")
     print(f"Buggy Run : {buggy_metrics['total_tokens']:,} tokens | ${buggy_metrics['estimated_cost_usd']:.5f} | "
