@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sentinel_triage_mesh",
+      "front_man": "triage_coordinator",
+      "aliases": [
+        "sentinel_triage_mesh",
+        "triage_coordinator"
+      ],
+      "url": "sentinel_triage_mesh"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

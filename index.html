@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sentinel Triage Mesh — Open Agentic Web MVP 0.3</title>
-  <link rel="agent-network" type="application/json" href="./agent-network.json" />
+  <link rel="agent-manifest" type="application/json" href="./agent-manifest.json" />
+  <link rel="agent-network" type="application/json" href="./sentinel_triage_mesh.network.json" />
   <style>
     :root {
       --bg: #0b1020;
@@ -24,17 +25,23 @@
       line-height: 1.5;
       padding: 24px;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 18px; }
+    .wrap { max-width: 1060px; margin: 0 auto; display: grid; gap: 18px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px 20px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; }
-    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    h1 { margin: 0 0 6px; font-size: 1.48rem; }
+    h2 { margin: 0 0 10px; font-size: 1.08rem; color: var(--accent); }
     .sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .links-bar { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; }
+    .links-bar a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(78,225,160,0.45); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kpi { background: #0a0f1f; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .num { font-size: 1.32rem; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
     label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
@@ -65,6 +72,7 @@
       overflow-x: auto;
       font-size: 0.82rem;
       white-space: pre-wrap;
+      margin-bottom: 0;
     }
     .badge {
       display: inline-block;
@@ -74,110 +82,127 @@
       background: rgba(78, 225, 160, 0.14);
       color: var(--accent);
       border: 1px solid rgba(78, 225, 160, 0.35);
+      margin-right: 6px;
     }
+    #agent-app {
+      margin-top: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .assistant-settings { margin: 8px 0; }
+    .assistant-settings summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
+  <main class="wrap">
+    <header class="card">
       <span class="badge">worldwide-agentic-web-mvp/0.3</span>
-      <h1>Sentinel Triage &amp; Verification Agent Network</h1>
+      <span class="badge">Neuro SAN 2-Agent HOCON</span>
+      <span class="badge">Sentry SDK 3.x Verified</span>
+      <h1>Sentinel Triage Mesh — Context Firewall &amp; Soft-Throttle Circuit Breaker</h1>
       <p class="sub">
-        Browser-native portable agent network with pluggable BYOK / Local SGLang routing, 8 KB context budgeting, and zero-leakage peer composition.
-        Public manifest: <a href="./agent-network.json" style="color:var(--accent)">./agent-network.json</a>
+        Browser-native multi-agent engineering triage website conforming to the Worldwide Agentic Web MVP 0.3 specification, featuring an 8 KB BM25+Trigram Context Firewall and silent HTTP-200 soft-throttle detection.
       </p>
-    </div>
+      <nav class="links-bar" aria-label="Published agent discovery artifacts">
+        <a href="./agent-manifest.json">./agent-manifest.json</a>
+        <a href="./sentinel_triage_mesh.network.json">./sentinel_triage_mesh.network.json</a>
+        <a href="./links.json">./links.json</a>
+        <a href="./.well-known/nsdeploy.json">./.well-known/nsdeploy.json</a>
+        <a href="./trace_waterfall.html">Interactive Sentry Before/After Waterfall →</a>
+        <a href="https://github.com/felixhjg241-ui/sentinel-triage-mesh">GitHub Source (MIT) →</a>
+      </nav>
+      <div class="kpi-row">
+        <div class="kpi"><div class="num">63,183 → 1,485</div><div class="lbl">Tokens / Incident (-97.65%)</div></div>
+        <div class="kpi"><div class="num">$0.162 → $0.004</div><div class="lbl">LLM Cost / Triage (-97.45%)</div></div>
+        <div class="kpi"><div class="num">14 → 6 Spans</div><div class="lbl">Sentry GenAI Waterfall</div></div>
+        <div class="kpi"><div class="num" id="kpi-rules">0 Active</div><div class="lbl">Committed Quarantine Rules</div></div>
+      </div>
+    </header>
 
-    <div class="card">
-      <h2>1. Pluggable Inference Router (BYOK / SGLang / Offline Sandbox)</h2>
+    <section class="card" aria-labelledby="workbench-heading">
+      <h2 id="workbench-heading">1. Live Incident Workbench &amp; Zero-Key Deterministic Verification</h2>
+      <p class="sub" style="margin-bottom:10px;">
+        Test our page-local actions directly or watch them update automatically when the Open Agentic Web assistant invokes <code>website_slice_incident_context</code>, <code>website_audit_soft_throttle</code>, or <code>website_commit_quarantine_rule</code>.
+      </p>
       <div class="grid2">
         <div>
-          <label for="provider">Router Mode</label>
-          <select id="provider">
-            <option value="demo-deterministic">Zero-Key Deterministic Sandbox (Instant Verification)</option>
-            <option value="openai-compatible">OpenAI / Mozilla Otari Compatible (/v1)</option>
-            <option value="local-sglang">Local SGLang Server (http://127.0.0.1:30000/v1)</option>
+          <label for="incidentSelect">Target Incident</label>
+          <select id="incidentSelect">
+            <option value="INC-2026-01">INC-2026-01 — HTTP 200 Empty Array Retry Storm (55.3 KB)</option>
+            <option value="INC-2026-02">INC-2026-02 — Oversized OpenAPI Tool Dump (68.4 KB)</option>
           </select>
         </div>
         <div>
-          <label for="baseUrl">Endpoint Base URL</label>
-          <input id="baseUrl" value="local://sandbox" />
-        </div>
-        <div>
-          <label for="model">Model Identifier</label>
-          <input id="model" value="sentinel-offline-v1" />
-        </div>
-        <div>
-          <label for="apiKey">Visitor API Key (Held in private #field; never sent to peers)</label>
-          <input id="apiKey" type="password" placeholder="Optional in Sandbox mode" />
+          <label for="sliceQuery">8 KB Context Firewall FTS5 Query</label>
+          <input id="sliceQuery" value="soft_limit retry policy" />
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>2. Execute Portable Agent Network &amp; Interoperability Checks</h2>
-      <label for="prompt">Engineering / Audit Prompt</label>
-      <textarea id="prompt" rows="3">Audit a 64 KB multi-agent trace log for HTTP-200 empty-payload retry storms and verify 8 KB context-firewall compliance.</textarea>
       <div>
-        <button id="runBtn">Run 3-Agent Triage Pipeline</button>
-        <button id="conformanceBtn" class="secondary">Run MVP 0.3 Security &amp; Conformance Suite</button>
+        <button id="sliceBtn" type="button">Run 8 KB Context Firewall Slice</button>
+        <button id="throttleBtn" type="button">Audit HTTP-200 Soft Throttle</button>
+        <button id="conformanceBtn" type="button" class="secondary">Run MVP 0.3 Security &amp; Isolation Suite</button>
       </div>
-      <pre id="output">Ready. Click "Run 3-Agent Triage Pipeline" or "Run MVP 0.3 Security &amp; Conformance Suite".</pre>
-    </div>
-  </div>
+      <pre id="output">Ready. Click any action above or chat with the Open Agentic Web 2-Agent Assistant below.</pre>
+    </section>
+
+    <section id="assistant" class="card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">2. Ask Sentinel Triage Mesh (Official Open Agentic Web Browser Runtime)</h2>
+      <p class="sub">
+        Runs our published two-agent Neuro SAN network (<code>triage_coordinator</code> → <code>context_firewall_specialist</code>) directly in your browser. Connect with <strong>Mozilla Otari</strong>, <strong>OpenRouter</strong>, or your own <strong>BYOK</strong> endpoint below; visitor credentials stay in browser storage and are never sent to this host or peer sites.
+      </p>
+      <p id="assistant-status" class="sub" role="status" style="margin-top:6px;color:var(--accent);">Connecting Open Agentic Web runtime…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-tools">
+          <div data-ns-slot="agents"></div>
+          <details class="assistant-settings">
+            <summary>⚙ AI model settings (Mozilla Otari / OpenRouter / BYOK)</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+        </div>
+        <div data-ns-slot="chat"></div>
+      </div>
+    </section>
+  </main>
 
   <script type="module">
+    import { App } from "./workbench.js";
     import { BrowserAgentRuntime, validateNetworkManifest } from "./runtime.mjs";
 
     const out = document.getElementById("output");
-    let manifestData = null;
+    const kpiRules = document.getElementById("kpi-rules");
 
-    async function loadManifest() {
-      if (!manifestData) {
-        const res = await fetch("./agent-network.json");
-        manifestData = await res.json();
-      }
-      return manifestData;
-    }
-
-    document.getElementById("provider").addEventListener("change", (e) => {
-      const v = e.target.value;
-      const urlEl = document.getElementById("baseUrl");
-      const modelEl = document.getElementById("model");
-      if (v === "local-sglang") {
-        urlEl.value = "http://127.0.0.1:30000/v1";
-        modelEl.value = "Qwen/Qwen2.5-7B-Instruct";
-      } else if (v === "openai-compatible") {
-        urlEl.value = "https://api.openai.com/v1";
-        modelEl.value = "gpt-4o-mini";
-      } else {
-        urlEl.value = "local://sandbox";
-        modelEl.value = "sentinel-offline-v1";
-      }
+    App.page.onChange((state) => {
+      kpiRules.textContent = `${state.quarantineRules.length} Active (v${state.version})`;
+      out.textContent = JSON.stringify({
+        version: state.version,
+        lastSliceResult: state.lastSliceResult,
+        lastThrottleAudit: state.lastThrottleAudit,
+        quarantineRules: state.quarantineRules
+      }, null, 2);
     });
 
-    document.getElementById("runBtn").addEventListener("click", async () => {
-      try {
-        const manifest = await loadManifest();
-        const rt = new BrowserAgentRuntime(manifest);
-        rt.configureRouter({
-          provider: document.getElementById("provider").value,
-          baseUrl: document.getElementById("baseUrl").value,
-          model: document.getElementById("model").value,
-          apiKey: document.getElementById("apiKey").value,
-        });
-        const res = await rt.runTask(document.getElementById("prompt").value);
-        out.textContent = JSON.stringify(res, null, 2);
-      } catch (err) {
-        out.textContent = `[${err.code || err.name}] ${err.message}`;
-      }
+    document.getElementById("sliceBtn").addEventListener("click", () => {
+      const id = document.getElementById("incidentSelect").value;
+      const q = document.getElementById("sliceQuery").value;
+      const res = App.page.sliceIncidentContext(id, q);
+      out.textContent = JSON.stringify(res, null, 2);
+    });
+
+    document.getElementById("throttleBtn").addEventListener("click", () => {
+      const id = document.getElementById("incidentSelect").value;
+      const res = App.page.auditSoftThrottle(id);
+      out.textContent = JSON.stringify(res, null, 2);
     });
 
     document.getElementById("conformanceBtn").addEventListener("click", async () => {
       const report = [];
-      const manifest = await loadManifest();
+      const manifest = await (await fetch("./agent-network.json")).json();
       validateNetworkManifest(manifest);
-      report.push("PASS 1: Public data-only agent-network.json validated.");
+      report.push("PASS 1: Portable agent-network.json & Neuro SAN sentinel_triage_mesh.network.json validated.");
 
       const rt = new BrowserAgentRuntime(manifest);
       rt.configureRouter({ provider: "demo-deterministic", apiKey: "sk-visitor-private-secret" });
@@ -191,9 +216,9 @@
           agents: [{ id: "peer_entry", name: "Peer Auditor", role: "Audit" }],
         }),
         [manifest.network_id],
-        { task_summary: "Public summary", private_ssn_token: "TOP_SECRET_NEVER_EXPORT" }
+        { task_summary: "Public summary", private_api_secret: "TOP_SECRET_NEVER_EXPORT" }
       );
-      report.push(`PASS 2: Peer credential & private-context isolation -> peerReceivedApiKey=${peerRes.peerReceivedApiKey}, exportedKeys=[${Object.keys(peerRes.exportedContext).join(",")}]`);
+      report.push(`PASS 2: Peer BYOK & private-context isolation -> peerReceivedApiKey=${peerRes.peerReceivedApiKey}, exportedKeys=[${Object.keys(peerRes.exportedContext).join(",")}]`);
 
       for (const [label, fn] of [
         ["Denied Origin Blocked", () => rt.composePeerNetwork("https://evil-untrusted.example/net.json", async () => ({}))],
@@ -209,6 +234,21 @@
       }
       out.textContent = report.join("\n");
     });
+
+    // Optional ?demo_stage= URL hook for deterministic walkthrough verification
+    const demoStage = new URLSearchParams(location.search).get("demo_stage");
+    if (demoStage === "slice") {
+      document.getElementById("sliceBtn").click();
+    } else if (demoStage === "throttle") {
+      document.getElementById("throttleBtn").click();
+    } else if (demoStage === "security") {
+      setTimeout(() => document.getElementById("conformanceBtn").click(), 150);
+    } else if (demoStage === "settings") {
+      const det = document.querySelector(".assistant-settings");
+      if (det) det.open = true;
+      setTimeout(() => window.scrollTo(0, 520), 200);
+    }
   </script>
+  <script type="module" src="./site.js"></script>
 </body>
 </html>

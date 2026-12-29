@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "sentinel_triage_mesh",
+  "front_man": "triage_coordinator",
+  "available": false,
+  "reason": "Static GitHub Pages bundle; browser-native agent execution runs locally with visitor BYOK credentials."
+}

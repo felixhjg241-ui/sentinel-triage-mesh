@@ -1,0 +1,80 @@
+{
+  "brand": "Sentinel Triage Mesh",
+  "networks": [
+    {
+      "name": "sentinel_triage_mesh",
+      "front_man": "triage_coordinator",
+      "hocon": "./sentinel_triage_mesh.network.json",
+      "description": "Two-agent engineering triage network with an 8 KB BM25+Trigram Context Firewall and HTTP-200 soft-throttle circuit breaker (-97.65% token waste).",
+      "tags": [
+        "agentified-website",
+        "observability",
+        "context-firewall",
+        "sentry"
+      ],
+      "sample_queries": [
+        "What incidents are currently loaded in the workbench, and how many tokens did the 8 KB Context Firewall save?",
+        "Slice INC-2026-01 with query 'soft_limit retry policy' and audit whether it suffered an HTTP-200 soft throttle.",
+        "Commit a quarantine rule on INC-2026-01 with maxRetries 0 and cutoffBytes 8192."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only approved partner origins in allowed_peers after explicit visitor consent, plus local workbench actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sentinel_triage_mesh",
+    "front_man": "triage_coordinator",
+    "available": false,
+    "reason": "Static GitHub Pages bundle; browser-native agent execution runs locally with visitor BYOK credentials."
+  },
+  "theme": {
+    "primary": "#178566"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sentinel_triage_mesh",
+        "front_man": "triage_coordinator",
+        "aliases": [
+          "sentinel_triage_mesh",
+          "triage_coordinator"
+        ],
+        "url": "sentinel_triage_mesh"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_triage_workbench_state",
+      "slice_incident_context",
+      "audit_soft_throttle",
+      "commit_quarantine_rule"
+    ]
+  }
+}

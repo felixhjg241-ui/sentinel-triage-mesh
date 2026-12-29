@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "sentinel_triage_mesh"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

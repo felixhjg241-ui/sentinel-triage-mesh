@@ -1,0 +1,13 @@
+{
+  "name": "Sentinel Triage Mesh",
+  "description": "Browser-native two-agent engineering triage network with 8 KB Context Firewall and Sentry 3.x span observability (Open Agentic Web MVP Profile 0.3).",
+  "url": "https://felixhjg241-ui.github.io/sentinel-triage-mesh/",
+  "version": "1.0.0",
+  "manifest_url": "https://felixhjg241-ui.github.io/sentinel-triage-mesh/agent-manifest.json",
+  "network_url": "https://felixhjg241-ui.github.io/sentinel-triage-mesh/sentinel_triage_mesh.network.json",
+  "capabilities": {
+    "streaming": true,
+    "browser_native_execution": true,
+    "byok_isolation": true
+  }
+}
